@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arbitro torneo di Natale</title>
+<meta name="description" content="App per il giudice di un torneo di tennis a coppie: timer da 45 minuti, conteggio dei game per coppia con più e meno o inserimento a mano e classifiche dei due gironi aggiornate in diretta. Ogni campo ha la sua vista per il giudice e c'è un tabellone di sola lettura. Tema natalizio verde e rosso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c3520;--card:#134a2c;--card2:#0f3f25;--line:#2a6a43;--ink:#fff7e6;--mute:#c9d9c4;--red:#d62b2b;--gold:#f5c84b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.num,button{font-family:"Barlow Condensed",Barlow,sans-serif}
+button{font-size:18px;font-weight:700;border:0;border-radius:14px;min-height:48px;padding:0 16px;cursor:pointer;color:var(--ink);background:var(--line)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+a{color:var(--gold)}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);border-bottom:4px solid var(--gold)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+header h1{margin:0;font-size:30px;line-height:1.05;flex:1}
+header small{display:block;font:600 14px Barlow,sans-serif;opacity:.9}
+#sync{font:600 13px Barlow,sans-serif;background:#0006;border-radius:99px;padding:4px 10px;white-space:nowrap}
+</style>
+<header><div class="wrap"><h1>Torneo di Natale<small>UpTown Fiano Romano · 20 dicembre</small></h1><span id="sync">Collegamento…</span></div></header>
+
+<style>
+.home{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-bottom:24px}
+.home button{min-height:92px;font-size:28px;background:var(--card);border:2px solid var(--line);text-align:left;padding:14px 18px}
+.home button span{display:block;font:600 15px Barlow,sans-serif;color:var(--mute)}
+.home button.c1{border-color:var(--gold)}
+.back{background:none;color:var(--gold);padding:0;min-height:44px;font-size:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x proximity}
+.chip{flex:none;background:var(--card);border:2px solid transparent;font-size:16px;padding:6px 12px;text-align:left;line-height:1.15;scroll-snap-align:start}
+.chip b{display:block;font-size:20px}
+.chip.on{border-color:var(--gold)}
+.chip.live{background:var(--red)}
+.chip.done{opacity:.6}
+.timer{text-align:center;padding:10px 0 4px}
+.timer .num{font-size:clamp(64px,22vw,120px);line-height:1;font-weight:800;letter-spacing:1px}
+.timer.warn .num{color:var(--gold)}
+.timer.over .num{color:#ff6b6b}
+.timer .lab{color:var(--mute);font-weight:600}
+.banner{background:var(--gold);color:#2a1a00;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:600;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner b{font-family:"Barlow Condensed";font-size:24px}
+.banner button{background:#2a1a00;color:var(--gold);min-height:44px}
+.killer{background:var(--red);color:#fff;text-align:center;border-radius:14px;padding:8px;font:800 26px "Barlow Condensed";margin:8px 0;letter-spacing:1px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.team{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:250px;padding:14px 8px;background:var(--card);border:3px solid var(--line);border-radius:20px;text-align:center}
+.team .nm{font-size:22px;line-height:1.1}
+.team .g{font-size:96px;line-height:.9;font-weight:800}
+.team .gl{font:600 14px Barlow;color:var(--mute)}
+.pm{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;width:100%}
+.pm button{min-height:72px;font-size:44px;line-height:1;padding:0}
+.pm .pl{background:var(--gold);color:#2a1a00}
+.pm .pl:active:not(:disabled),.pm .mi:active:not(:disabled){transform:scale(.96)}
+.edit{width:100%;margin-top:8px;background:none;border:2px solid var(--line)}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,420px)}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 12px;font-size:26px}
+dialog label{display:block;font-weight:600;margin:10px 0 4px}
+dialog input{width:100%;font:800 36px "Barlow Condensed";text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:60px}
+dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.ctr{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.go{background:var(--gold);color:#2a1a00;font-size:22px}
+.stop{background:var(--red)}
+.big{width:100%;min-height:72px;font-size:28px}
+.note{color:var(--mute);font-size:14px;margin:8px 0}
+.donebox{background:var(--card);border-radius:16px;padding:14px;text-align:center;margin:10px 0}
+.donebox b{font:800 28px "Barlow Condensed";display:block}
+</style>
+<main class="wrap" id="app"><p>Caricamento…</p></main>
+<dialog id="dlg"><form id="ef"><h3>Inserisci i game</h3><label for="e0" id="l0">Coppia 1</label><input id="e0" type="number" inputmode="numeric" min="0" max="99"><label for="e1" id="l1">Coppia 2</label><input id="e1" type="number" inputmode="numeric" min="0" max="99"><div class="row"><button type="button" id="ec">Annulla</button><button type="submit" style="background:var(--gold);color:#2a1a00">Salva</button></div></form></dialog>
+
+<style>
+.stand{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.stand h3{margin:0 0 6px;font-size:24px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{padding:8px 6px;text-align:center}
+th{font:600 13px Barlow;color:var(--mute);background:var(--card2)}
+td:first-child,th:first-child{text-align:left;padding-left:10px}
+tr.top td{color:var(--gold);font-weight:600}
+.board{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.bcard{background:var(--card);border-radius:18px;padding:14px;border:2px solid var(--line)}
+.bcard h3{margin:0;font-size:22px}
+.bcard .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:19px;margin-top:6px}
+.bcard .row .num{font-size:40px;font-weight:800}
+.bcard .tm{color:var(--mute);font-weight:600}
+.bcard.live{border-color:var(--red)}
+footer{color:var(--mute);font-size:13px;padding:24px 16px 40px;text-align:center}
+</style>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyBeWckjEUcIRWM43kOs6XQNz1Y-qIEMquc",
+  authDomain:"tennis-live-tracker-860cd.firebaseapp.com",
+  projectId:"tennis-live-tracker-860cd",
+  storageBucket:"tennis-live-tracker-860cd.firebasestorage.app",
+  messagingSenderId:"264265505325",
+  appId:"1:264265505325:web:6d8a683e43c5f17293f6a4"
+};
+</script>
+<script>
+{
+const T={IV:'Ingrid / Vitullo',RF:'Raffaella / Fausto',LA:'Lucia / Andrea',LM:'Lisa / Michele',EF:'Edo / Francy',CF:'Concetta / Fabio',BM:'Benny / Mattia',EC:'Elena / Claudio'};
+const G={A:['IV','RF','LA','LM'],B:['EF','CF','BM','EC']};
+const M=[
+['A1',1,'15:00','IV','RF'],['B1',2,'15:00','EF','CF'],
+['A2',1,'15:45','IV','LA'],['B2',2,'15:45','EF','BM'],
+['A3',1,'16:30','RF','LM'],['B3',2,'16:30','CF','EC'],
+['A4',1,'17:15','IV','LM'],['B4',2,'17:15','EF','EC'],
+['A5',1,'18:00','RF','LA'],['B5',2,'18:00','CF','BM'],
+['A6',1,'18:45','LA','LM'],['B6',2,'18:45','BM','EC'],
+['F',0,'19:30',null,null]].map(([id,c,o,a,b])=>({id,c,o,a,b,gr:id[0]}));
+const DUR=45*60e3;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nm=k=>esc(T[k]||'Da definire');
+const $=id=>document.getElementById(id);
+const app=$('app');
+let S={},db=null,ready=false,sel={1:null,2:null},whistled={},armEnd=null,ac=null;
+try{sel=JSON.parse(localStorage.getItem('sel'))||sel}catch(e){}
+const blank=()=>({g:[0,0],st:'todo',t0:null,acc:0,h:[]});
+const st=id=>S[id]||blank();
+const cl=d=>JSON.parse(JSON.stringify(d));
+const el=d=>(d.acc||0)+(d.st==='live'&&d.t0?Date.now()-d.t0:0);
+const fmt=ms=>{const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000);return (neg?'+':'')+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const byId=id=>M.find(m=>m.id===id);
+
+function rank(gr){
+  const r={};G[gr].forEach(k=>r[k]={k,gi:0,v:0,n:0,p:0,gf:0,gs:0});
+  M.filter(m=>m.gr===gr).forEach(m=>{const d=st(m.id);if(d.st!=='done')return;
+    const[a,b]=[r[m.a],r[m.b]];a.gi++;b.gi++;a.gf+=d.g[0];a.gs+=d.g[1];b.gf+=d.g[1];b.gs+=d.g[0];
+    if(d.g[0]>d.g[1]){a.v++;b.p++}else if(d.g[1]>d.g[0]){b.v++;a.p++}else{a.n++;b.n++}});
+  return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.pts-x.pts||y.df-x.df||y.gf-x.gf);
+}
+function teams(m){
+  if(m.id!=='F')return[m.a,m.b];
+  const d=S.F;if(d&&d.teams)return d.teams;
+  return[rank('A')[0].k,rank('B')[0].k];
+}
+const groupsDone=()=>M.filter(m=>m.id!=='F').every(m=>st(m.id).st==='done');
+
+/* salvataggio: una scrittura alla volta per partita */
+const q={},busy={};
+async function save(id,d){
+  S[id]=d;render();
+  if(!db)return;
+  q[id]=d;if(busy[id])return;busy[id]=1;
+  while(q[id]){const x=q[id];q[id]=null;
+    try{await db.doc('natale2026/'+id).set(x)}
+    catch(e){setSync('Errore di salvataggio, riprovo…',1);if(!q[id])q[id]=x;await new Promise(r=>setTimeout(r,2500))}}
+  busy[id]=0;
+}
+function setSync(t,bad){const s=$('sync');s.textContent=t;s.style.background=bad?'#000a':''}
+
+/* azioni */
+/* fischio da arbitro: trillo forte, ripetuto finché il giudice non lo ferma (max 30 s) */
+let ring=null,ringEnd=0,wl=null;
+function whistle(){try{if(!ac)return;ac.resume();const t=ac.currentTime;[[0,.25],[.35,.25],[.7,.9]].forEach(([o,l])=>{const g=ac.createGain(),x=ac.createOscillator(),lfo=ac.createOscillator(),lg=ac.createGain();x.type='square';x.frequency.value=2900;lfo.frequency.value=28;lg.gain.value=250;lfo.connect(lg);lg.connect(x.frequency);x.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.5,t+o+.02);g.gain.setValueAtTime(.5,t+o+l-.05);g.gain.linearRampToValueAtTime(0,t+o+l);x.start(t+o);lfo.start(t+o);x.stop(t+o+l);lfo.stop(t+o+l)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([250,100,250,100,900])}catch(e){}}
+function beep(){stopRing();ringEnd=Date.now()+30000;whistle();ring=setInterval(()=>{if(Date.now()>ringEnd)return stopRing();whistle()},2200)}
+function stopRing(){if(ring){clearInterval(ring);ring=null}const b=$('silence');if(b)b.remove()}
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{if(!wl&&navigator.wakeLock)navigator.wakeLock.request('screen').then(x=>{wl=x;x.addEventListener('release',()=>wl=null)}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac)unlock()});
+function finish(d){d.acc=el(d);d.st='done';d.t0=null}
+const A={
+  start(id){unlock();const d=cl(st(id));if(id==='F'&&!d.teams)d.teams=teams(byId('F'));d.st='live';d.t0=Date.now();save(id,d)},
+  pause(id){const d=cl(st(id));d.acc=el(d);d.st='pause';d.t0=null;save(id,d)},
+  pt(id,i){unlock();stopRing();const d=cl(st(id));if(d.st==='done'||d.st==='todo')return;
+    d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g[+i]++;save(id,d)},
+  dec(id,i){const d=cl(st(id));if(d.st==='done'||d.st==='todo'||!d.g[+i])return;d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g[+i]--;save(id,d)},
+  edit(id){openEdit(id)},
+  undo(id){const d=cl(st(id));const h=d.h||[];if(!h.length)return;const l=h.pop();d.g=[l[0],l[1]];d.h=h;if(d.st==='done'){d.st='pause'}save(id,d)},
+  end(id){if(armEnd!==id){armEnd=id;render();setTimeout(()=>{if(armEnd===id){armEnd=null;render()}},4000);return}armEnd=null;stopRing();const d=cl(st(id));finish(d);save(id,d)},
+  reopen(id){const d=cl(st(id));d.st='pause';save(id,d)},
+  sel(id,c){sel[c]=id;try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}render();scrollTo(0,0)},
+  go(h){location.hash=h},
+  test(){unlock();whistle()},
+  hush(){stopRing()},
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.id,b.dataset.x)});
+
+/* viste */
+function standings(){
+  return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>G</th><th>V</th><th>N</th><th>P</th><th>Game</th><th>Pt</th></tr></thead><tbody>'+
+    rank(gr).map((x,i)=>'<tr'+(i===0&&x.gi?' class="top"':'')+'><td>'+nm(x.k)+'</td><td>'+x.gi+'</td><td>'+x.v+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+x.gf+'-'+x.gs+'</td><td><b>'+x.pts+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div>';
+}
+function home(){
+  const fin=st('F'),ft=teams(byId('F'));
+  return '<div class="home"><button class="c1" data-a="go" data-id="campo-1">Giudice campo 1<span>Girone A</span></button><button class="c1" data-a="go" data-id="campo-2">Giudice campo 2<span>Girone B</span></button><button data-a="go" data-id="tabellone">Tabellone<span>Tutte le partite in diretta</span></button></div>'+
+  '<h2 style="margin:0">Classifiche</h2>'+standings()+
+  '<p class="note">Finalina 19:30: '+(groupsDone()||fin.teams?nm(ft[0])+' contro '+nm(ft[1]):'le prime dei due gironi, quando finiscono le partite')+'.</p>';
+}
+function courtList(c){return M.filter(m=>m.c===c||m.c===0)}
+function current(c){
+  const L=courtList(c);
+  if(sel[c]&&L.some(m=>m.id===sel[c]))return byId(sel[c]);
+  return L.find(m=>st(m.id).st==='live'||st(m.id).st==='pause')||L.find(m=>st(m.id).st!=='done')||L[L.length-1];
+}
+function court(c){
+  const m=current(c),d=st(m.id),tm=teams(m),e=el(d),left=DUR-e;
+  const chips='<div class="chips" role="list">'+courtList(c).map(x=>{const y=st(x.id),t=teams(x);return '<button role="listitem" class="chip '+(x.id===m.id?'on ':'')+(y.st==='live'||y.st==='pause'?'live ':'')+(y.st==='done'?'done':'')+'" data-a="sel" data-id="'+x.id+'" data-x="'+c+'"><b>'+x.o+(x.id==='F'?' Finalina':'')+'</b>'+(y.st==='todo'?'da giocare':y.st==='done'?y.g[0]+'-'+y.g[1]+' finita':'in corso '+y.g[0]+'-'+y.g[1])+'</button>'}).join('')+'</div>';
+  let h='<button class="back" data-a="go" data-id="">‹ Home</button><h2 style="margin:0 0 4px;font-size:28px">Campo '+c+'</h2>'+chips;
+  if(m.id==='F'&&!d.teams&&!groupsDone())h+='<p class="note">Le coppie della finalina sono provvisorie finché non finiscono tutte le partite dei gironi.</p>';
+  h+='<div class="timer '+(left<=0?'over':left<5*60e3?'warn':'')+'"><div class="num" id="tm" data-id="'+m.id+'">'+fmt(left)+'</div><div class="lab">'+(d.st==='todo'?'45 minuti · da avviare':d.st==='pause'?'In pausa':d.st==='done'?'Partita finita':left<=0?'Tempo scaduto':'Tempo rimasto')+'</div></div>';
+  if(d.st==='done'){
+    const w=d.g[0]>d.g[1]?tm[0]:d.g[1]>d.g[0]?tm[1]:null;
+    h+='<div class="donebox"><b>'+(w?'Vince '+nm(w):'Pareggio')+'</b>'+nm(tm[0])+' '+d.g[0]+' – '+d.g[1]+' '+nm(tm[1])+'</div>';
+  }
+  if(d.st==='live'&&left<=0)h+='<div class="banner" id="wb"><b>Fischio!</b> Finite il game in corso, segnatelo e chiudete la partita.'+(ring?' <button id="silence" data-a="hush">Ferma suono</button>':'')+' <button data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma fine':'Termina partita')+'</button></div>';
+  const off=d.st==='todo'||d.st==='done';
+  h+='<div class="teams">'+[0,1].map(i=>'<div class="team"><span class="nm">'+nm(tm[i])+'</span><span><span class="g num">'+d.g[i]+'</span><span class="gl">game</span></span><div class="pm"><button class="mi" data-a="dec" data-id="'+m.id+'" data-x="'+i+'"'+(off||!d.g[i]?' disabled':'')+' aria-label="Togli un game a '+nm(tm[i])+'">−</button><button class="pl" data-a="pt" data-id="'+m.id+'" data-x="'+i+'"'+(off?' disabled':'')+' aria-label="Aggiungi un game a '+nm(tm[i])+'">+</button></div></div>').join('')+'</div>';
+  if(d.st!=='todo')h+='<button class="edit" data-a="edit" data-id="'+m.id+'">Inserisci i game a mano</button>';
+  if(d.st==='todo')h+='<button class="go big" data-a="start" data-id="'+m.id+'">Avvia partita · 45:00</button><button data-a="test" style="width:100%;margin-top:8px">Prova il fischio</button>';
+  else if(d.st==='done')h+='<div class="ctr" style="grid-template-columns:1fr 1fr"><button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla game</button><button data-a="reopen" data-id="'+m.id+'">Riapri</button></div>';
+  else h+='<div class="ctr">'+(d.st==='live'?'<button data-a="pause" data-id="'+m.id+'">Pausa</button>':'<button class="go" data-a="start" data-id="'+m.id+'">Riprendi</button>')+'<button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla</button><button class="stop" data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma':'Termina')+'</button></div>';
+  return h;
+}
+function board(){
+  const cards=[1,2].map(c=>{const m=current(c),d=st(m.id),t=teams(m),left=DUR-el(d);
+    return '<div class="bcard '+(d.st==='live'?'live':'')+'"><h3>Campo '+c+' · '+m.o+(m.id==='F'?' Finalina':'')+'</h3><div class="tm"><span class="btm" data-id="'+m.id+'">'+(d.st==='todo'?'da avviare':d.st==='done'?'finita':fmt(left))+'</span>'+(d.st==='pause'?' · pausa':'')+'</div>'+
+    [0,1].map(i=>'<div class="row"><span>'+nm(t[i])+'</span><span class="num">'+d.g[i]+'</span></div>').join('')+'</div>'}).join('');
+  return '<button class="back" data-a="go" data-id="">‹ Home</button><h2 style="margin:0 0 10px;font-size:28px">Tabellone</h2><div class="board">'+cards+'</div><h2 style="margin:20px 0 0">Classifiche</h2>'+standings();
+}
+function render(){
+  const v=location.hash.slice(1);
+  app.innerHTML=v==='campo-1'?court(1):v==='campo-2'?court(2):v==='tabellone'?board():home();
+}
+addEventListener('hashchange',()=>{armEnd=null;render();scrollTo(0,0)});
+
+/* orologio */
+setInterval(()=>{
+  const t=$('tm');if(t){const d=st(t.dataset.id),left=DUR-el(d);t.textContent=fmt(left);
+    if(d.st==='live'&&left<=0&&!whistled[t.dataset.id]){whistled[t.dataset.id]=1;beep();render()}
+    if(d.st==='live'&&left>0&&left<60e3&&!whistled['w'+t.dataset.id]){whistled['w'+t.dataset.id]=1;try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+    if(d.st==='live'&&left<=0&&!$('wb'))render();}
+  document.querySelectorAll('.btm').forEach(b=>{const d=st(b.dataset.id);if(d.st==='live'||d.st==='pause')b.textContent=fmt(DUR-el(d))});
+},250);
+
+render();
+
+/* dati condivisi: Firestore */
+(async()=>{
+  const to=setTimeout(()=>{if(!ready)setSync('Non collegato: controlla la connessione',1)},10000);
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db=firebase.firestore();
+    try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
+    db.collection('natale2026').onSnapshot(s=>{
+      clearTimeout(to);ready=true;setSync(s.metadata.fromCache?'Offline, riprovo…':'In diretta',s.metadata.fromCache);
+      s.docs.forEach(x=>{if(!q[x.id]&&!busy[x.id])S[x.id]=x.data()});
+      render();
+    },()=>{clearTimeout(to);setSync('Collegamento interrotto, riprovo…',1)});
+  }catch(e){clearTimeout(to);setSync('Configurazione Firebase mancante',1)}
+})();
+
+/* inserimento a mano */
+const dlg=$('dlg');let dlgId=null;
+function openEdit(id,vals){const m=byId(id),t=teams(m),d=st(id);dlgId=id;
+  $('l0').textContent=T[t[0]]||'Coppia 1';$('l1').textContent=T[t[1]]||'Coppia 2';
+  $('e0').value=vals?vals[0]:d.g[0];$('e1').value=vals?vals[1]:d.g[1];
+  try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
+$('ef').addEventListener('submit',e=>{e.preventDefault();const a=Math.max(0,parseInt($('e0').value)||0),b=Math.max(0,parseInt($('e1').value)||0);
+  const d=cl(st(dlgId));d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g=[a,b];dlg.close();save(dlgId,d);dlgId=null});
+$('ec').addEventListener('click',()=>{dlg.close();dlgId=null});
+render();
+}
+</script>
+</body>
+</html>
