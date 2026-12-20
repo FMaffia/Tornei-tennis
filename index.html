@@ -158,14 +158,34 @@ function teams(m){
 const groupsDone=()=>M.filter(m=>m.id!=='F').every(m=>st(m.id).st==='done');
 
 /* salvataggio: una scrittura alla volta per partita */
+/* salvataggio: ogni azione è una modifica applicata in una transazione sul dato aggiornato del server,
+   così più telefoni sulla stessa partita non si sovrascrivono. Lo storico h è una lista di stringhe "a-b"
+   (Firestore non accetta array dentro array). */
 const q={},busy={};
-async function save(id,d){
-  S[id]=d;render();
+const pending=id=>!!((q[id]&&q[id].length)||busy[id]);
+const hpush=d=>{d.h=[...(d.h||[]),d.g[0]+'-'+d.g[1]].slice(-60)};
+const hparse=l=>typeof l==='string'?l.split('-').map(Number):[+l[0]||0,+l[1]||0];
+function save(id,fn){
+  const d=cl(st(id));fn(d);S[id]=d;render();
   if(!db)return;
-  q[id]=d;if(busy[id])return;busy[id]=1;
-  while(q[id]){const x=q[id];q[id]=null;
-    try{await db.doc('natale2026/'+id).set(x)}
-    catch(e){setSync('Errore di salvataggio, riprovo…',1);if(!q[id])q[id]=x;await new Promise(r=>setTimeout(r,2500))}}
+  (q[id]=q[id]||[]).push(fn);if(busy[id])return;busy[id]=1;run(id);
+}
+async function run(id){
+  let fails=0;
+  while(q[id].length){
+    const fns=q[id];q[id]=[];
+    try{
+      const ref=db.doc('natale2026/'+id);let out;
+      await db.runTransaction(async tx=>{const sn=await tx.get(ref);const d=sn.exists?cl(sn.data()):blank();
+        if(Array.isArray(d.h))d.h=d.h.map(x=>typeof x==='string'?x:hparse(x).join('-'));
+        fns.forEach(f=>f(d));out=d;tx.set(ref,d)});
+      fails=0;if(!q[id].length)S[id]=out;render();setSync('In diretta');
+    }catch(e){
+      fails++;setSync('Errore di salvataggio'+(e&&e.code?' ('+e.code+')':'')+', riprovo…',1);
+      if(fails>=20||(e&&e.code==='invalid-argument')||(e&&e.code==='permission-denied')){q[id]=[];break}
+      q[id]=fns.concat(q[id]);await new Promise(r=>setTimeout(r,2500));
+    }
+  }
   busy[id]=0;
 }
 function setSync(t,bad){const s=$('sync');s.textContent=t;s.style.background=bad?'#000a':''}
@@ -180,21 +200,20 @@ function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac)unlock()});
 function finish(d){d.acc=el(d);d.st='done';d.t0=null}
 const A={
-  start(id){unlock();const d=cl(st(id));if(id==='F'&&!d.teams)d.teams=teams(byId('F'));d.st='live';d.t0=Date.now();save(id,d)},
-  pause(id){const d=cl(st(id));d.acc=el(d);d.st='pause';d.t0=null;save(id,d)},
-  pt(id,i){unlock();stopRing();const d=cl(st(id));if(d.st==='done'||d.st==='todo')return;
-    d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g[+i]++;save(id,d)},
-  dec(id,i){const d=cl(st(id));if(d.st==='done'||d.st==='todo'||!d.g[+i])return;d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g[+i]--;save(id,d)},
+  start(id){unlock();const ft=id==='F'?teams(byId('F')):null;save(id,d=>{if(id==='F'&&!d.teams)d.teams=ft;if(d.st==='live'||d.st==='done')return;d.st='live';d.t0=Date.now()})},
+  pause(id){save(id,d=>{if(d.st!=='live')return;d.acc=el(d);d.st='pause';d.t0=null})},
+  pt(id,i){unlock();stopRing();if(st(id).st==='done'||st(id).st==='todo')return;save(id,d=>{if(d.st==='done'||d.st==='todo')return;hpush(d);d.g[+i]++})},
+  dec(id,i){const c=st(id);if(c.st==='done'||c.st==='todo'||!c.g[+i])return;save(id,d=>{if(d.st==='done'||d.st==='todo'||!d.g[+i])return;hpush(d);d.g[+i]--})},
   edit(id){openEdit(id)},
-  undo(id){const d=cl(st(id));const h=d.h||[];if(!h.length)return;const l=h.pop();d.g=[l[0],l[1]];d.h=h;if(d.st==='done'){d.st='pause'}save(id,d)},
-  end(id){armEnd=null;stopRing();const d=cl(st(id));finish(d);save(id,d)},
-  reopen(id){const d=cl(st(id));d.st='pause';save(id,d)},
+  undo(id){if(!(st(id).h||[]).length)return;save(id,d=>{const h=d.h||[];if(!h.length)return;d.g=hparse(h.pop());d.h=h;if(d.st==='done')d.st='pause'})},
+  end(id){armEnd=null;stopRing();save(id,d=>{if(d.st!=='done')finish(d)})},
+  reopen(id){save(id,d=>{d.st='pause';d.t0=null})},
   sel(id,c){sel[c]=id;try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}render();scrollTo(0,0)},
   go(h){location.hash=h},
   test(){unlock();whistle()},
   hush(){stopRing()},
-  resetall(){armK=null;stopRing();whistled={};armEnd=armReset=null;sel={1:null,2:null};try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}M.forEach(m=>save(m.id,blank()))},
-  reset(id){armReset=null;stopRing();delete whistled[id];delete whistled['w'+id];save(id,blank())},
+  resetall(){armK=null;stopRing();whistled={};armEnd=armReset=null;sel={1:null,2:null};try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}M.forEach(m=>save(m.id,d=>{Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,blank())}))},
+  reset(id){armReset=null;stopRing();delete whistled[id];delete whistled['w'+id];save(id,d=>{Object.keys(d).forEach(k=>delete d[k]);Object.assign(d,blank())})},
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.id,b.dataset.x)});
 
@@ -267,8 +286,8 @@ render();
     try{await db.enablePersistence({synchronizeTabs:true})}catch(e){}
     db.collection('natale2026').onSnapshot(s=>{
       clearTimeout(to);ready=true;setSync(s.metadata.fromCache?'Offline, riprovo…':'In diretta',s.metadata.fromCache);
-      s.docs.forEach(x=>{if(!q[x.id]&&!busy[x.id])S[x.id]=x.data()});
-      const ids=new Set(s.docs.map(x=>x.id));Object.keys(S).forEach(id=>{if(!ids.has(id)&&!q[id]&&!busy[id])delete S[id]});
+      s.docs.forEach(x=>{if(!pending(x.id))S[x.id]=x.data()});
+      const ids=new Set(s.docs.map(x=>x.id));Object.keys(S).forEach(id=>{if(!ids.has(id)&&!pending(id))delete S[id]});
       render();
     },()=>{clearTimeout(to);setSync('Collegamento interrotto, riprovo…',1)});
   }catch(e){clearTimeout(to);setSync('Configurazione Firebase mancante',1)}
@@ -281,7 +300,7 @@ function openEdit(id,vals){const m=byId(id),t=teams(m),d=st(id);dlgId=id;
   $('e0').value=vals?vals[0]:d.g[0];$('e1').value=vals?vals[1]:d.g[1];
   try{dlg.showModal()}catch(e){dlg.setAttribute('open','')}}
 $('ef').addEventListener('submit',e=>{e.preventDefault();const a=Math.max(0,parseInt($('e0').value)||0),b=Math.max(0,parseInt($('e1').value)||0);
-  const d=cl(st(dlgId));d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g=[a,b];dlg.close();save(dlgId,d);dlgId=null});
+  const id=dlgId;dlg.close();dlgId=null;save(id,d=>{hpush(d);d.g=[a,b]})});
 $('ec').addEventListener('click',()=>{dlg.close();dlgId=null});
 render();
 }
