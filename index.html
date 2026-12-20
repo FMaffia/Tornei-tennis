@@ -143,8 +143,10 @@ const byId=id=>M.find(m=>m.id===id);
 
 function rank(gr){
   const r={};G[gr].forEach(k=>r[k]={k,gi:0,v:0,n:0,p:0,gf:0,gs:0});
-  M.filter(m=>m.gr===gr).forEach(m=>{const d=st(m.id);if(d.st!=='done')return;
-    const[a,b]=[r[m.a],r[m.b]];a.gi++;b.gi++;a.gf+=d.g[0];a.gs+=d.g[1];b.gf+=d.g[1];b.gs+=d.g[0];
+  M.filter(m=>m.gr===gr).forEach(m=>{const d=st(m.id);if(d.st==='todo')return;
+    const[a,b]=[r[m.a],r[m.b]];a.gf+=d.g[0];a.gs+=d.g[1];b.gf+=d.g[1];b.gs+=d.g[0];
+    if(d.st!=='done'){a.lv=b.lv=1;return}
+    a.gi++;b.gi++;
     if(d.g[0]>d.g[1]){a.v++;b.p++}else if(d.g[1]>d.g[0]){b.v++;a.p++}else{a.n++;b.n++}});
   return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.gf-x.gf||x.gs-y.gs||h2h(gr,x.k,y.k));
 }
@@ -220,7 +222,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
 /* viste */
 function standings(){
   return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>Partite</th><th>Game fatti</th></tr></thead><tbody>'+
-    rank(gr).map((x,i)=>'<tr'+(i===0&&x.gi?' class="top"':'')+'><td>'+nm(x.k)+'</td><td>'+x.gi+'</td><td><b>'+x.gf+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div>';
+    rank(gr).map((x,i)=>'<tr'+(i===0&&(x.gi||x.lv)?' class="top"':'')+'><td>'+nm(x.k)+(x.lv?' <span class="lvdot">●</span>':'')+'</td><td>'+x.gi+'</td><td><b>'+x.gf+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div><p class="note"><span class="lvdot">●</span> partita in corso: i suoi game sono già contati in classifica.</p>';
 }
 function home(){
   const fin=st('F'),ft=teams(byId('F'));
@@ -329,6 +331,7 @@ th{font-family:Barlow,system-ui,sans-serif}
 th,td{padding:10px 6px}
 .chips{gap:8px;padding:0 0 var(--gap);margin:0;scrollbar-width:none}
 .team .gl{font-family:Barlow,system-ui,sans-serif}
+.lvdot{color:#ff6b6b;font-size:12px;vertical-align:middle}
 .team .g,.team .gl{display:block;text-align:center}
 .team .gl{margin-top:4px}
 .chips::-webkit-scrollbar{display:none}
