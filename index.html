@@ -208,7 +208,7 @@ const A={
   undo(id){if(!(st(id).h||[]).length)return;save(id,d=>{const h=d.h||[];if(!h.length)return;d.g=hparse(h.pop());d.h=h;if(d.st==='done')d.st='pause'})},
   end(id){armEnd=null;stopRing();save(id,d=>{if(d.st!=='done')finish(d)})},
   reopen(id){save(id,d=>{d.st='pause';d.t0=null})},
-  sel(id,c){sel[c]=id;try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}render();scrollTo(0,0)},
+  sel(id,c){sel[c]=id;try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}render()},
   go(h){location.hash=h},
   test(){unlock();whistle()},
   hush(){stopRing()},
@@ -262,7 +262,9 @@ function board(){
 }
 function render(){
   const v=location.hash.slice(1);
+  const ch=app.querySelector('.chips'),sx=ch?ch.scrollLeft:null;
   app.innerHTML=v==='campo-1'?court(1):v==='campo-2'?court(2):v==='tabellone'?board():home();
+  const ch2=app.querySelector('.chips');if(ch2&&sx!==null)ch2.scrollLeft=sx;
 }
 addEventListener('hashchange',()=>{armEnd=null;armReset=null;armK=null;render();scrollTo(0,0)});
 
