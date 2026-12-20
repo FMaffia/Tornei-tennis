@@ -184,7 +184,7 @@ const A={
   dec(id,i){const d=cl(st(id));if(d.st==='done'||d.st==='todo'||!d.g[+i])return;d.h=[...(d.h||[]),[...d.g]].slice(-60);d.g[+i]--;save(id,d)},
   edit(id){openEdit(id)},
   undo(id){const d=cl(st(id));const h=d.h||[];if(!h.length)return;const l=h.pop();d.g=[l[0],l[1]];d.h=h;if(d.st==='done'){d.st='pause'}save(id,d)},
-  end(id){if(armEnd!==id){armEnd=id;render();setTimeout(()=>{if(armEnd===id){armEnd=null;render()}},4000);return}armEnd=null;stopRing();const d=cl(st(id));finish(d);save(id,d)},
+  end(id){armEnd=null;stopRing();const d=cl(st(id));finish(d);save(id,d)},
   reopen(id){const d=cl(st(id));d.st='pause';save(id,d)},
   sel(id,c){sel[c]=id;try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}render();scrollTo(0,0)},
   go(h){location.hash=h},
@@ -222,13 +222,13 @@ function court(c){
     const w=d.g[0]>d.g[1]?tm[0]:d.g[1]>d.g[0]?tm[1]:null;
     h+='<div class="donebox"><b>'+(w?'Vince '+nm(w):'Pareggio')+'</b>'+nm(tm[0])+' '+d.g[0]+' – '+d.g[1]+' '+nm(tm[1])+'</div>';
   }
-  if(d.st==='live'&&left<=0)h+='<div class="banner" id="wb"><b>Fischio!</b> Finite il game in corso, segnatelo e chiudete la partita.'+(ring?' <button id="silence" data-a="hush">Ferma suono</button>':'')+' <button data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma fine':'Termina partita')+'</button></div>';
+  if(d.st==='live'&&left<=0)h+='<div class="banner" id="wb"><b>Fischio!</b> Finite il game in corso, segnatelo e chiudete la partita.'+(ring?' <button id="silence" data-a="hush">Ferma suono</button>':'')+' <button data-a="end" data-id="'+m.id+'">Termina partita</button></div>';
   const off=d.st==='todo'||d.st==='done';
   h+='<div class="teams">'+[0,1].map(i=>'<div class="team"><span class="nm">'+nm(tm[i])+'</span><span><span class="g num">'+d.g[i]+'</span><span class="gl">game</span></span><div class="pm"><button class="mi" data-a="dec" data-id="'+m.id+'" data-x="'+i+'"'+(off||!d.g[i]?' disabled':'')+' aria-label="Togli un game a '+nm(tm[i])+'">−</button><button class="pl" data-a="pt" data-id="'+m.id+'" data-x="'+i+'"'+(off?' disabled':'')+' aria-label="Aggiungi un game a '+nm(tm[i])+'">+</button></div></div>').join('')+'</div>';
   if(d.st!=='todo')h+='<button class="edit" data-a="edit" data-id="'+m.id+'">Inserisci i game a mano</button>';
   if(d.st==='todo')h+='<button class="go big" data-a="start" data-id="'+m.id+'">Avvia partita · 45:00</button><button data-a="test" style="width:100%;margin-top:8px">Prova il fischio</button>';
   else if(d.st==='done')h+='<div class="ctr" style="grid-template-columns:1fr 1fr"><button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla game</button><button data-a="reopen" data-id="'+m.id+'">Riapri</button></div>';
-  else h+='<div class="ctr">'+(d.st==='live'?'<button data-a="pause" data-id="'+m.id+'">Pausa</button>':'<button class="go" data-a="start" data-id="'+m.id+'">Riprendi</button>')+'<button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla</button><button class="stop" data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma':'Termina')+'</button></div>';
+  else h+='<div class="ctr">'+(d.st==='live'?'<button data-a="pause" data-id="'+m.id+'">Pausa</button>':'<button class="go" data-a="start" data-id="'+m.id+'">Riprendi</button>')+'<button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla</button><button class="stop" data-a="end" data-id="'+m.id+'">Termina</button></div>';
   if(d.st!=='todo')h+='<button class="reset'+(armReset===m.id?' arm':'')+'" data-a="reset" data-id="'+m.id+'">Azzera partita</button>';
   return h;
 }
