@@ -51,34 +51,35 @@ header small{display:block;font:600 14px Barlow,sans-serif;opacity:.9}
 .banner b{font-family:"Barlow Condensed";font-size:24px}
 .banner button{background:#2a1a00;color:var(--gold);min-height:44px}
 .killer{background:var(--red);color:#fff;text-align:center;border-radius:14px;padding:8px;font:800 26px "Barlow Condensed";margin:8px 0;letter-spacing:1px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
 .team{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;min-height:250px;padding:14px 8px;background:var(--card);border:3px solid var(--line);border-radius:20px;text-align:center}
-.team .nm{font-size:22px;line-height:1.1}
+.team .nm{font-size:22px;line-height:1.1;min-height:2.2em;display:flex;align-items:center}
 .team .g{font-size:96px;line-height:.9;font-weight:800}
 .team .gl{font:600 14px Barlow;color:var(--mute)}
-.pm{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;width:100%}
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
 .pm button{min-height:72px;font-size:44px;line-height:1;padding:0}
 .pm .pl{background:var(--gold);color:#2a1a00}
 .pm .pl:active:not(:disabled),.pm .mi:active:not(:disabled){transform:scale(.96)}
-.edit{width:100%;margin-top:8px;background:none;border:2px solid var(--line)}
+.edit{width:100%;margin-top:16px;background:none;border:2px solid var(--line)}
 dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,420px)}
 dialog::backdrop{background:#000a}
 dialog h3{margin:0 0 12px;font-size:26px}
 dialog label{display:block;font-weight:600;margin:10px 0 4px}
 dialog input{width:100%;font:800 36px "Barlow Condensed";text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:60px}
 dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
-.ctr{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.ctr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.ctr button{white-space:nowrap;padding:0 8px}
 .go{background:var(--gold);color:#2a1a00;font-size:22px}
 .stop{background:var(--red)}
-.big{width:100%;min-height:72px;font-size:28px}
+.big{width:100%;min-height:72px;font-size:28px;margin-top:16px}
 .note{color:var(--mute);font-size:14px;margin:8px 0}
 .donebox{background:var(--card);border-radius:16px;padding:14px;text-align:center;margin:10px 0}
 .donebox b{font:800 28px "Barlow Condensed";display:block}
-.reset{width:100%;margin-top:20px;background:none;border:2px solid var(--red);color:#ff9b9b}
+.reset{width:100%;margin-top:16px;background:none;border:2px solid var(--red);color:#ff9b9b}
 .reset.arm{background:var(--red);color:#fff}
 .resetall{width:100%;margin-bottom:16px;background:none;border:2px solid var(--red);color:#ff9b9b}
 .resetall.arm{background:var(--red);color:#fff}
-@media (max-width:600px){.home{gap:16px}.teams{gap:14px}.pm{gap:14px}.ctr{gap:14px}.edit{margin-top:18px}.reset{margin-top:32px}.resetall{margin-bottom:24px}.banner{gap:14px}.ctr+.ctr,.big+button{margin-top:14px!important}}
+@media (max-width:600px){.home{gap:16px}.teams{gap:16px}.resetall{margin-bottom:16px}.banner{gap:16px}.big+button{margin-top:16px!important}}
 </style>
 <main class="wrap" id="app"><p>Caricamento…</p></main>
 <dialog id="dlg"><form id="ef"><h3>Inserisci i game</h3><label for="e0" id="l0">Coppia 1</label><input id="e0" type="number" inputmode="numeric" min="0" max="99"><label for="e1" id="l1">Coppia 2</label><input id="e1" type="number" inputmode="numeric" min="0" max="99"><div class="row"><button type="button" id="ec">Annulla</button><button type="submit" style="background:var(--gold);color:#2a1a00">Salva</button></div></form></dialog>
