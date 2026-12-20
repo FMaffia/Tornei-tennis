@@ -239,7 +239,7 @@ function court(c){
   const chips='<div class="chips" role="list">'+courtList(c).map(x=>{const y=st(x.id),t=teams(x);return '<button role="listitem" class="chip '+(x.id===m.id?'on ':'')+(y.st==='live'||y.st==='pause'?'live ':'')+(y.st==='done'?'done':'')+'" data-a="sel" data-id="'+x.id+'" data-x="'+c+'"><b>'+x.o+(x.id==='F'?' Finalina':'')+'</b>'+(y.st==='todo'?'da giocare':y.st==='done'?y.g[0]+'-'+y.g[1]+' finita':'in corso '+y.g[0]+'-'+y.g[1])+'</button>'}).join('')+'</div>';
   let h='<button class="back" data-a="go" data-id="">‹ Home</button><h2 style="margin:0 0 4px;font-size:28px">Campo '+c+'</h2>'+chips;
   if(m.id==='F'&&!d.teams&&!groupsDone())h+='<p class="note">Le coppie della finalina sono provvisorie finché non finiscono tutte le partite dei gironi.</p>';
-  h+='<div class="timer '+(left<=0?'over':left<5*60e3?'warn':'')+'"><div class="num" id="tm" data-id="'+m.id+'">'+fmt(left)+'</div><div class="lab">'+(d.st==='todo'?'45 minuti · da avviare':d.st==='pause'?'In pausa':d.st==='done'?'Partita finita':left<=0?'Tempo scaduto':'Tempo rimasto')+'</div></div>';
+  if(d.st!=='done')h+='<div class="timer '+(left<=0?'over':left<5*60e3?'warn':'')+'"><div class="num" id="tm" data-id="'+m.id+'">'+fmt(left)+'</div><div class="lab">'+(d.st==='todo'?'45 minuti · da avviare':d.st==='pause'?'In pausa':d.st==='done'?'Partita finita':left<=0?'Tempo scaduto':'Tempo rimasto')+'</div></div>';
   if(d.st==='done'){
     const w=d.g[0]>d.g[1]?tm[0]:d.g[1]>d.g[0]?tm[1]:null;
     h+='<div class="donebox"><b>'+'Partita finita'+'</b>'+nm(tm[0])+' '+d.g[0]+' – '+d.g[1]+' '+nm(tm[1])+'</div>';
