@@ -76,6 +76,10 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .donebox b{font:800 28px "Barlow Condensed";display:block}
 .reset{width:100%;margin-top:20px;background:none;border:2px solid var(--red);color:#ff9b9b}
 .reset.arm{background:var(--red);color:#fff}
+.retime{width:100%;margin-top:8px;background:none;border:2px solid var(--gold);color:var(--gold)}
+.retime.arm{background:var(--gold);color:#2a1a00}
+.resetall{width:100%;margin-bottom:16px;background:none;border:2px solid var(--red);color:#ff9b9b}
+.resetall.arm{background:var(--red);color:#fff}
 </style>
 <main class="wrap" id="app"><p>Caricamento…</p></main>
 <dialog id="dlg"><form id="ef"><h3>Inserisci i game</h3><label for="e0" id="l0">Coppia 1</label><input id="e0" type="number" inputmode="numeric" min="0" max="99"><label for="e1" id="l1">Coppia 2</label><input id="e1" type="number" inputmode="numeric" min="0" max="99"><div class="row"><button type="button" id="ec">Annulla</button><button type="submit" style="background:var(--gold);color:#2a1a00">Salva</button></div></form></dialog>
@@ -127,7 +131,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=k=>esc(T[k]||'Da definire');
 const $=id=>document.getElementById(id);
 const app=$('app');
-let S={},db=null,ready=false,sel={1:null,2:null},whistled={},armEnd=null,armReset=null,ac=null;
+let S={},db=null,ready=false,sel={1:null,2:null},whistled={},armEnd=null,armReset=null,armK=null,ac=null;
+function twice(k){if(armK!==k){armK=k;render();setTimeout(()=>{if(armK===k){armK=null;render()}},4000);return false}armK=null;return true}
 try{sel=JSON.parse(localStorage.getItem('sel'))||sel}catch(e){}
 const blank=()=>({g:[0,0],st:'todo',t0:null,acc:0,h:[]});
 const st=id=>S[id]||blank();
@@ -186,6 +191,8 @@ const A={
   go(h){location.hash=h},
   test(){unlock();whistle()},
   hush(){stopRing()},
+  retime(id){if(!twice('t'+id))return;stopRing();delete whistled[id];delete whistled['w'+id];const d=cl(st(id));d.acc=0;d.t0=d.st==='live'?Date.now():null;save(id,d)},
+  resetall(){if(!twice('all'))return;stopRing();whistled={};armEnd=armReset=null;sel={1:null,2:null};try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}M.forEach(m=>save(m.id,blank()))},
   reset(id){if(armReset!==id){armReset=id;render();setTimeout(()=>{if(armReset===id){armReset=null;render()}},4000);return}armReset=null;stopRing();delete whistled[id];delete whistled['w'+id];save(id,blank())},
 };
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a](b.dataset.id,b.dataset.x)});
@@ -197,7 +204,7 @@ function standings(){
 }
 function home(){
   const fin=st('F'),ft=teams(byId('F'));
-  return '<div class="home"><button class="c1" data-a="go" data-id="campo-1">Giudice campo 1<span>Girone A</span></button><button class="c1" data-a="go" data-id="campo-2">Giudice campo 2<span>Girone B</span></button><button data-a="go" data-id="tabellone">Tabellone<span>Tutte le partite in diretta</span></button></div>'+
+  return '<button class="resetall'+(armK==='all'?' arm':'')+'" data-a="resetall">'+(armK==='all'?'Tocca di nuovo: cancella TUTTI i risultati':'Azzera tutto il torneo')+'</button><div class="home"><button class="c1" data-a="go" data-id="campo-1">Giudice campo 1<span>Girone A</span></button><button class="c1" data-a="go" data-id="campo-2">Giudice campo 2<span>Girone B</span></button><button data-a="go" data-id="tabellone">Tabellone<span>Tutte le partite in diretta</span></button></div>'+
   '<h2 style="margin:0">Classifiche</h2>'+standings()+
   '<p class="note">Finalina 19:30: '+(groupsDone()||fin.teams?nm(ft[0])+' contro '+nm(ft[1]):'le prime dei due gironi, quando finiscono le partite')+'.</p>';
 }
@@ -224,6 +231,7 @@ function court(c){
   if(d.st==='todo')h+='<button class="go big" data-a="start" data-id="'+m.id+'">Avvia partita · 45:00</button><button data-a="test" style="width:100%;margin-top:8px">Prova il fischio</button>';
   else if(d.st==='done')h+='<div class="ctr" style="grid-template-columns:1fr 1fr"><button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla game</button><button data-a="reopen" data-id="'+m.id+'">Riapri</button></div>';
   else h+='<div class="ctr">'+(d.st==='live'?'<button data-a="pause" data-id="'+m.id+'">Pausa</button>':'<button class="go" data-a="start" data-id="'+m.id+'">Riprendi</button>')+'<button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla</button><button class="stop" data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma':'Termina')+'</button></div>';
+  if(d.st==='live'||d.st==='pause')h+='<button class="retime'+(armK==='t'+m.id?' arm':'')+'" data-a="retime" data-id="'+m.id+'">'+(armK==='t'+m.id?'Tocca di nuovo: tempo da 45:00':'↻ Riparti tempo')+'</button>';
   if(d.st!=='todo')h+='<button class="reset'+(armReset===m.id?' arm':'')+'" data-a="reset" data-id="'+m.id+'">'+(armReset===m.id?'Tocca di nuovo per azzerare':'Azzera partita')+'</button>';
   return h;
 }
@@ -237,7 +245,7 @@ function render(){
   const v=location.hash.slice(1);
   app.innerHTML=v==='campo-1'?court(1):v==='campo-2'?court(2):v==='tabellone'?board():home();
 }
-addEventListener('hashchange',()=>{armEnd=null;armReset=null;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{armEnd=null;armReset=null;armK=null;render();scrollTo(0,0)});
 
 /* orologio */
 setInterval(()=>{
