@@ -221,8 +221,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
 
 /* viste */
 function standings(){
-  return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>Partite</th><th>Game fatti</th></tr></thead><tbody>'+
-    rank(gr).map((x,i)=>'<tr'+(i===0&&(x.gi||x.lv)?' class="top"':'')+'><td>'+nm(x.k)+(x.lv?' <span class="lvdot">●</span>':'')+'</td><td>'+x.gi+'</td><td><b>'+x.gf+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div><p class="note"><span class="lvdot">●</span> partita in corso: i suoi game sono già contati in classifica.</p>';
+  return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>Partite</th><th>Game fatti</th><th>Game subiti</th></tr></thead><tbody>'+
+    rank(gr).map((x,i)=>'<tr'+(i===0&&(x.gi||x.lv)?' class="top"':'')+'><td>'+nm(x.k)+(x.lv?' <span class="lvdot">●</span>':'')+'</td><td>'+x.gi+'</td><td><b>'+x.gf+'</b></td><td>'+x.gs+'</td></tr>').join('')+'</tbody></table></div>').join('')+'</div><p class="note"><span class="lvdot">●</span> partita in corso: i suoi game sono già contati in classifica.</p>';
 }
 function home(){
   const fin=st('F'),ft=teams(byId('F'));
