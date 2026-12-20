@@ -146,8 +146,10 @@ function rank(gr){
   M.filter(m=>m.gr===gr).forEach(m=>{const d=st(m.id);if(d.st!=='done')return;
     const[a,b]=[r[m.a],r[m.b]];a.gi++;b.gi++;a.gf+=d.g[0];a.gs+=d.g[1];b.gf+=d.g[1];b.gs+=d.g[0];
     if(d.g[0]>d.g[1]){a.v++;b.p++}else if(d.g[1]>d.g[0]){b.v++;a.p++}else{a.n++;b.n++}});
-  return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.gf-x.gf||y.df-x.df);
+  return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.gf-x.gf||x.gs-y.gs||h2h(gr,x.k,y.k));
 }
+/* scontro diretto: negativo se x ha battuto y */
+function h2h(gr,x,y){const m=M.find(m=>m.gr===gr&&((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));if(!m)return 0;const d=st(m.id);if(d.st!=='done')return 0;const gx=m.a===x?d.g[0]:d.g[1],gy=m.a===x?d.g[1]:d.g[0];return gy-gx}
 function teams(m){
   if(m.id!=='F')return[m.a,m.b];
   const d=S.F;if(d&&d.teams)return d.teams;
