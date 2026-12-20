@@ -146,7 +146,7 @@ function rank(gr){
   M.filter(m=>m.gr===gr).forEach(m=>{const d=st(m.id);if(d.st!=='done')return;
     const[a,b]=[r[m.a],r[m.b]];a.gi++;b.gi++;a.gf+=d.g[0];a.gs+=d.g[1];b.gf+=d.g[1];b.gs+=d.g[0];
     if(d.g[0]>d.g[1]){a.v++;b.p++}else if(d.g[1]>d.g[0]){b.v++;a.p++}else{a.n++;b.n++}});
-  return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.pts-x.pts||y.df-x.df||y.gf-x.gf);
+  return Object.values(r).map(x=>({...x,pts:x.v*2+x.n,df:x.gf-x.gs})).sort((x,y)=>y.gf-x.gf||y.df-x.df);
 }
 function teams(m){
   if(m.id!=='F')return[m.a,m.b];
@@ -198,8 +198,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.d
 
 /* viste */
 function standings(){
-  return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>G</th><th>V</th><th>N</th><th>P</th><th>Game</th><th>Pt</th></tr></thead><tbody>'+
-    rank(gr).map((x,i)=>'<tr'+(i===0&&x.gi?' class="top"':'')+'><td>'+nm(x.k)+'</td><td>'+x.gi+'</td><td>'+x.v+'</td><td>'+x.n+'</td><td>'+x.p+'</td><td>'+x.gf+'-'+x.gs+'</td><td><b>'+x.pts+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div>';
+  return '<div class="stand">'+['A','B'].map(gr=>'<div><h3>Girone '+gr+' · Campo '+(gr==='A'?1:2)+'</h3><table><thead><tr><th>Coppia</th><th>Partite</th><th>Game fatti</th></tr></thead><tbody>'+
+    rank(gr).map((x,i)=>'<tr'+(i===0&&x.gi?' class="top"':'')+'><td>'+nm(x.k)+'</td><td>'+x.gi+'</td><td><b>'+x.gf+'</b></td></tr>').join('')+'</tbody></table></div>').join('')+'</div>';
 }
 function home(){
   const fin=st('F'),ft=teams(byId('F'));
@@ -221,7 +221,7 @@ function court(c){
   h+='<div class="timer '+(left<=0?'over':left<5*60e3?'warn':'')+'"><div class="num" id="tm" data-id="'+m.id+'">'+fmt(left)+'</div><div class="lab">'+(d.st==='todo'?'45 minuti · da avviare':d.st==='pause'?'In pausa':d.st==='done'?'Partita finita':left<=0?'Tempo scaduto':'Tempo rimasto')+'</div></div>';
   if(d.st==='done'){
     const w=d.g[0]>d.g[1]?tm[0]:d.g[1]>d.g[0]?tm[1]:null;
-    h+='<div class="donebox"><b>'+(w?'Vince '+nm(w):'Pareggio')+'</b>'+nm(tm[0])+' '+d.g[0]+' – '+d.g[1]+' '+nm(tm[1])+'</div>';
+    h+='<div class="donebox"><b>'+'Partita finita'+'</b>'+nm(tm[0])+' '+d.g[0]+' – '+d.g[1]+' '+nm(tm[1])+'</div>';
   }
   if(d.st==='live'&&left<=0)h+='<div class="banner" id="wb"><b>Fischio!</b> Finite il game in corso, segnatelo e chiudete la partita.'+(ring?' <button id="silence" data-a="hush">Ferma suono</button>':'')+' <button data-a="end" data-id="'+m.id+'">Termina partita</button></div>';
   const off=d.st==='todo'||d.st==='done';
