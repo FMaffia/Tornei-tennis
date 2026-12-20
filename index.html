@@ -284,5 +284,52 @@ $('ec').addEventListener('click',()=>{dlg.close();dlgId=null});
 render();
 }
 </script>
+<style>
+/* rifinitura grafica: spaziature uniformi (8/16/24) e componenti coerenti */
+:root{--gap:16px;--r:16px}
+.wrap{padding:var(--gap)}
+header .wrap{padding-block:14px;gap:var(--gap)}
+header h1{font-size:28px;line-height:1.05}
+header small{margin-top:4px;font-size:14px}
+#sync{font-size:12px;padding:6px 10px;align-self:center}
+main.wrap{padding-bottom:40px}
+h2{font-size:26px!important;line-height:1.1;margin:0 0 12px!important}
+button{border-radius:var(--r)}
+.back{min-height:40px;margin-bottom:4px;border-radius:0}
+.resetall{min-height:44px;font-size:16px;margin:0 0 var(--gap)}
+.home{gap:var(--gap);margin-bottom:32px}
+.home button{min-height:96px;border-radius:20px;padding:16px 20px;font-size:28px;line-height:1.1}
+.home button span{margin-top:4px}
+.stand{gap:24px;margin-top:0}
+.stand h3{font-size:22px;margin:0 0 8px}
+th{font-family:Barlow,system-ui,sans-serif}
+th,td{padding:10px 6px}
+.chips{gap:8px;padding:0 0 var(--gap);margin:0;scrollbar-width:none}
+.team .gl{font-family:Barlow,system-ui,sans-serif}
+.chips::-webkit-scrollbar{display:none}
+.chip{min-width:104px;min-height:56px;border-radius:14px;padding:8px 12px}
+.timer{background:var(--card2);border:2px solid var(--line);border-radius:20px;padding:16px 8px 12px;margin:0 0 var(--gap)}
+.timer .num{font-size:clamp(64px,20vw,112px)}
+.timer .lab{margin-top:4px}
+.banner,.killer,.donebox{margin:0 0 var(--gap);border-radius:var(--r)}
+.teams{gap:12px;margin:0 0 var(--gap)}
+.team{border-radius:20px;padding:16px 12px;gap:12px;min-height:0}
+.team .g{font-size:88px}
+.pm{gap:12px}
+.pm button{min-height:64px;border-radius:14px;font-size:40px}
+.edit,.ctr,.reset,.big,.big+button{margin:0 0 12px!important}
+.edit,.ctr button,.reset,.big+button{min-height:52px}
+.edit{border-radius:var(--r)}
+.ctr{gap:12px}
+.big+button{width:100%;background:none;border:2px solid var(--line)}
+.reset{margin-top:12px!important}
+.board{gap:var(--gap);margin-bottom:32px}
+.bcard{border-radius:20px;padding:16px}
+.bcard .tm{margin:4px 0 4px}
+.bcard .row{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.bcard .row .num{font-size:36px;line-height:1}
+.note{margin:var(--gap) 0 0}
+@media (max-width:600px){.home{gap:12px}.teams{gap:12px}}
+</style>
 </body>
 </html>
