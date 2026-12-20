@@ -76,8 +76,6 @@ dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .donebox b{font:800 28px "Barlow Condensed";display:block}
 .reset{width:100%;margin-top:20px;background:none;border:2px solid var(--red);color:#ff9b9b}
 .reset.arm{background:var(--red);color:#fff}
-.retime{width:100%;margin-top:8px;background:none;border:2px solid var(--gold);color:var(--gold)}
-.retime.arm{background:var(--gold);color:#2a1a00}
 .resetall{width:100%;margin-bottom:16px;background:none;border:2px solid var(--red);color:#ff9b9b}
 .resetall.arm{background:var(--red);color:#fff}
 </style>
@@ -191,7 +189,6 @@ const A={
   go(h){location.hash=h},
   test(){unlock();whistle()},
   hush(){stopRing()},
-  retime(id){if(!twice('t'+id))return;stopRing();delete whistled[id];delete whistled['w'+id];const d=cl(st(id));d.acc=0;d.t0=d.st==='live'?Date.now():null;save(id,d)},
   resetall(){if(!twice('all'))return;stopRing();whistled={};armEnd=armReset=null;sel={1:null,2:null};try{localStorage.setItem('sel',JSON.stringify(sel))}catch(e){}M.forEach(m=>save(m.id,blank()))},
   reset(id){if(armReset!==id){armReset=id;render();setTimeout(()=>{if(armReset===id){armReset=null;render()}},4000);return}armReset=null;stopRing();delete whistled[id];delete whistled['w'+id];save(id,blank())},
 };
@@ -231,7 +228,6 @@ function court(c){
   if(d.st==='todo')h+='<button class="go big" data-a="start" data-id="'+m.id+'">Avvia partita · 45:00</button><button data-a="test" style="width:100%;margin-top:8px">Prova il fischio</button>';
   else if(d.st==='done')h+='<div class="ctr" style="grid-template-columns:1fr 1fr"><button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla game</button><button data-a="reopen" data-id="'+m.id+'">Riapri</button></div>';
   else h+='<div class="ctr">'+(d.st==='live'?'<button data-a="pause" data-id="'+m.id+'">Pausa</button>':'<button class="go" data-a="start" data-id="'+m.id+'">Riprendi</button>')+'<button data-a="undo" data-id="'+m.id+'"'+((d.h||[]).length?'':' disabled')+'>↶ Annulla</button><button class="stop" data-a="end" data-id="'+m.id+'">'+(armEnd===m.id?'Conferma':'Termina')+'</button></div>';
-  if(d.st==='live'||d.st==='pause')h+='<button class="retime'+(armK==='t'+m.id?' arm':'')+'" data-a="retime" data-id="'+m.id+'">'+(armK==='t'+m.id?'Tocca di nuovo: tempo da 45:00':'↻ Riparti tempo')+'</button>';
   if(d.st!=='todo')h+='<button class="reset'+(armReset===m.id?' arm':'')+'" data-a="reset" data-id="'+m.id+'">'+(armReset===m.id?'Tocca di nuovo per azzerare':'Azzera partita')+'</button>';
   return h;
 }
